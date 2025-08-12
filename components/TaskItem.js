@@ -1,66 +1,75 @@
+const { ref, nextTick } = Vue;
+
 export default {
-  // Declara as propriedades que este componente espera receber do componente pai.
+  // Props recebidas do componente pai
   props: {
     task: {
       type: Object,
       required: true,
     },
   },
-  
-  // Estado local do componente.
-  data() {
+
+  // Declaração explícita dos eventos que este componente emite
+  emits: ['delete', 'toggle-complete', 'save'],
+
+  // O setup recebe props e o contexto (de onde tiramos o 'emit')
+  setup(props, { emit }) {
+    
+    // Estado local do componente
+    const isEditing = ref(false);
+    const originalText = ref('');
+    
+    // Ref para o elemento <input> no template
+    const editInput = ref(null);
+
+    // Métodos
+    const deleteTask = () => {
+      emit('delete', props.task.id);
+    };
+
+    const toggleComplete = () => {
+      emit('toggle-complete', props.task);
+    };
+
+    const editTask = () => {
+      if (props.task.completed) return;
+      originalText.value = props.task.text;
+      isEditing.value = true;
+      
+      // Usa nextTick para garantir que o input esteja no DOM antes de focarmos nele
+      nextTick(() => {
+        editInput.value.focus();
+      });
+    };
+
+    const saveEdit = () => {
+      if (!isEditing.value) return;
+
+      let newText = editInput.value.value.trim();
+      if (newText === '') {
+        newText = originalText.value;
+      }
+
+      isEditing.value = false;
+      emit('save', { ...props.task, text: newText });
+    };
+
+    const cancelEdit = () => {
+      isEditing.value = false;
+    };
+
+    // Expõe para o template
     return {
-      isEditing: false,
-      originalText: '', // Para guardar o texto original durante a edição
+      isEditing,
+      editInput, // Expõe o ref do template
+      deleteTask,
+      toggleComplete,
+      editTask,
+      saveEdit,
+      cancelEdit,
     };
   },
 
-  // Métodos específicos deste componente.
-  methods: {
-    // Comunica ao componente pai que esta tarefa deve ser excluída.
-    deleteTask() {
-      this.$emit('delete', this.task.id);
-    },
-    
-    // Comunica ao componente pai que o estado 'completed' deve ser alternado.
-    toggleComplete() {
-      this.$emit('toggle-complete', this.task);
-    },
-
-    // Ativa o modo de edição.
-    editTask() {
-        if (this.task.completed) return; // Não edita tarefas concluídas
-        this.originalText = this.task.text; // Salva o texto original
-        this.isEditing = true;
-        // Foco será dado no próximo ciclo de renderização do DOM
-        this.$nextTick(() => {
-            this.$refs.editInput.focus();
-        });
-    },
-
-    // Salva a edição e comunica ao pai.
-    saveEdit() {
-        if (!this.isEditing) return;
-        
-        const newText = this.$refs.editInput.value.trim();
-        if (newText === '') {
-            // Se o texto for vazio, restaura o original
-            this.$refs.editInput.value = this.originalText;
-        }
-
-        this.isEditing = false;
-        // Emite um evento 'save' com o objeto da tarefa atualizado
-        this.$emit('save', { ...this.task, text: newText || this.originalText });
-    },
-    
-    // Cancela a edição.
-    cancelEdit() {
-        this.isEditing = false;
-        // Não precisa emitir evento, pois nenhuma alteração foi feita.
-    },
-  },
-  
-  // Template HTML para um único item da lista.
   template: `
     <li :class="{ 'completed': task.completed }">
       <div
@@ -78,8 +87,7 @@ export default {
           type="text" 
           class="edit-input"
           :value="task.text"
-          ref="editInput"
-          @keyup.enter="saveEdit"     
+          ref="editInput" @keyup.enter="saveEdit"     
           @keyup.esc="cancelEdit"
           @blur="saveEdit"
       >
