@@ -125,7 +125,7 @@ export default {
     };
 
 
-    // --- FUNÇÕES DE TEMA E RELÓGIO ---
+    // --- FUNÇÕES DE TEMA E RELÓGIO --
 
     /**
      * Alterna o estado do tema entre claro e escuro.
