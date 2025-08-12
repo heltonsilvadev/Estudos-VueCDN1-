@@ -5,7 +5,7 @@ This is a Vue.js 3 todo application restructured to be as close as possible to S
 ## Project Structure
 
 ```
-helton-vue-cdn1/
+vuecdn1/
 ├── index.html              # Main HTML file with templates
 ├── main.js                 # Entry point - loads and mounts the app
 ├── components/
