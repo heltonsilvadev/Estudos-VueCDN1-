@@ -1,7 +1,7 @@
 const { ref, nextTick } = Vue;
 
 export default {
-  // Props recebidas do componente pai
+  // Define as propriedades (props) esperadas do componente pai.
   props: {
     task: {
       type: Object,
@@ -9,20 +9,20 @@ export default {
     },
   },
 
-  // Declaração explícita dos eventos que este componente emite
+  // Declara os eventos que o componente pode emitir para o pai.
   emits: ['delete', 'toggle-complete', 'save'],
 
-  // O setup recebe props e o contexto (de onde tiramos o 'emit')
+  // Função de setup, recebe props e o contexto para emitir eventos.
   setup(props, { emit }) {
     
-    // Estado local do componente
+    // Estado reativo local para controlar o modo de edição.
     const isEditing = ref(false);
     const originalText = ref('');
     
-    // Ref para o elemento <input> no template
+    // Referência para o elemento <input> de edição no template.
     const editInput = ref(null);
 
-    // Métodos
+    // Funções para manipular as ações do item da tarefa.
     const deleteTask = () => {
       emit('delete', props.task.id);
     };
@@ -36,7 +36,7 @@ export default {
       originalText.value = props.task.text;
       isEditing.value = true;
       
-      // Usa nextTick para garantir que o input esteja no DOM antes de focarmos nele
+      // Aguarda o DOM atualizar para focar no input de edição.
       nextTick(() => {
         editInput.value.focus();
       });
@@ -58,10 +58,10 @@ export default {
       isEditing.value = false;
     };
 
-    // Expõe para o template
+    // Expõe as variáveis e funções para serem usadas no template.
     return {
       isEditing,
-      editInput, // Expõe o ref do template
+      editInput,
       deleteTask,
       toggleComplete,
       editTask,
